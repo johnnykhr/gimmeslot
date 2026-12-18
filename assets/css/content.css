@@ -5,3 +5,12 @@
 .article,.card {overflow-wrap:anywhere}
 .guide-jump,.guide-jump:hover {color:#ffc400;text-underline-offset:4px}
 .content .grid .card > p:not(.eyebrow, .meta) {display:none}
+
+@media (max-width: 650px) {
+  .wrap.content:has(> .article) { padding-inline: 0; }
+  .article { padding-inline: 16px; }
+  .article p, .article li { font-size: 15px; }
+  .article .intro { font-size: 17px; }
+  .article .meta { font-size: 13px; }
+  .article .eyebrow { font-size: 12px; }
+}
