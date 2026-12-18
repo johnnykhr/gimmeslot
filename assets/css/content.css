@@ -4,3 +4,4 @@
 #guides {margin:48px 0 16px}
 .article,.card {overflow-wrap:anywhere}
 .guide-jump,.guide-jump:hover {color:#ffc400;text-underline-offset:4px}
+.content .grid .card > p:not(.eyebrow, .meta) {display:none}
