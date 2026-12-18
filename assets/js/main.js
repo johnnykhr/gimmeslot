@@ -45,3 +45,31 @@ operatorRows.addEventListener('click', event => {
 document.getElementById('gamesGrid').innerHTML=games.map((x,i)=>`<article class="game"><img src="assets/images/games/art${i}.png" alt="Illustrative ${x} artwork"><div class="body"><h3>${x}</h3><p>Sample game profile</p><div class="data"><div><small>Type</small><strong>Slot</strong></div></div></div></article>`).join('');
 
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const observer = new IntersectionObserver(entries => entries.forEach(entry => {if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}), {threshold:0.08});document.querySelectorAll('section .section-top, section .split, .tiles, .operator-showcase, .tablewrap, .gamegrid, .articles, .banner').forEach(el=>{el.classList.add('reveal');observer.observe(el)}); }
+
+// Keep the homepage in sync with the newest-first Feeds listing.
+// The embedded cards remain usable if the listing cannot be loaded.
+async function refreshFeeds() {
+  const grid = document.getElementById('latest-feeds');
+  if (!grid) return;
+  const response = await fetch('/news/', {cache: 'no-cache'});
+  if (!response.ok) return;
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const cards = [];
+  for (const item of page.querySelectorAll('#news-list .card')) {
+    const link = item.querySelector('h2 a[href]');
+    if (!link) continue;
+    const url = new URL(link.getAttribute('href'), response.url);
+    if (url.origin !== location.origin || !url.pathname.startsWith('/news/')) continue;
+    const card = grid.firstElementChild.cloneNode(true);
+    card.href = url.href;
+    card.querySelector('h3').textContent = link.textContent.trim();
+    card.querySelector('small').textContent = item.querySelector('.meta')?.textContent.trim() || '';
+    const src = item.querySelector('img')?.getAttribute('src');
+    if (src) card.querySelector('img').src = new URL(src, response.url).href;
+    else card.querySelector('img').remove();
+    cards.push(card);
+    if (cards.length === 3) break;
+  }
+  if (cards.length) grid.replaceChildren(...cards);
+}
+refreshFeeds().catch(error => console.warn('Using saved Feeds cards', error));
