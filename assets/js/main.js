@@ -19,7 +19,7 @@ function showSearch(){document.getElementById('modalTitle').textContent='Search 
 
 const operatorLogo = op => `<img src="assets/images/operators/${op.logo}" alt="${op.name} logo">`;
 document.getElementById('topThree').innerHTML = operators.slice(0, 3).map((op, i) => `
-  <article class="feature-operator">
+  <article class="feature-operator" id="op-${i}">
     <div class="rank">TOP ${i+1}</div>
     ${operatorLogo(op)}
     <h3>${op.name}</h3>
@@ -42,9 +42,39 @@ operatorRows.addEventListener('click', event => {
   openInfo(op.name, [op.bonus, op.description, 'Offer unverified. Check eligibility, turnover and withdrawal limits in the current terms.'].filter(Boolean).join('\n\n'));
 });
 
-document.getElementById('gamesGrid').innerHTML=games.map((x,i)=>`<article class="game"><img src="assets/images/games/art${i}.png" alt="Illustrative ${x} artwork"><div class="body"><h3>${x}</h3><p>Sample game profile</p><div class="data"><div><small>Type</small><strong>Slot</strong></div></div></div></article>`).join('');
+document.querySelector('.directory-grid').innerHTML = operators.map((op, i) =>
+  i < 3 ? `<a href="#op-${i}">${operatorLogo(op)}</a>`
+    : `<button type="button" data-index="${i}" aria-label="Details for ${op.name}">${operatorLogo(op)}</button>`
+).join('');
+document.querySelectorAll('.directory-grid button').forEach(button => {
+  button.onclick = () => operatorRows.querySelector(`button[data-index="${button.dataset.index}"]`).click();
+});
+document.getElementById('gamesGrid').innerHTML = games.map((name,i) =>
+  `<div class="game-icon"><img src="/assets/images/home/game-${i}.webp" alt="${name}" width="400" height="400" loading="lazy"></div>`
+).join('');
 
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const observer = new IntersectionObserver(entries => entries.forEach(entry => {if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}), {threshold:0.08});document.querySelectorAll('section .section-top, section .split, .tiles, .operator-showcase, .tablewrap, .gamegrid, .articles, .banner').forEach(el=>{el.classList.add('reveal');observer.observe(el)}); }
+const ticker = document.querySelector('.ribbon');
+const pause = ticker.querySelector('button');
+pause.onclick = () => {
+  const paused = ticker.classList.toggle('paused');
+  pause.textContent = paused ? '▶' : 'Ⅱ';
+  pause.setAttribute('aria-label', paused ? 'Play ticker' : 'Pause ticker');
+};
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && !motion.matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'0px 0px -4% 0px'});
+  document.querySelectorAll('.about-us .wrap, #spotlight .wrap > *, #directory .wrap > *, .section-top, .feature-operator, .tablewrap, .notice, .game-icon, .articles, .banner, footer .wrap').forEach(el => {
+    el.classList.add('reveal');
+    observer.observe(el);
+  });
+}
 
 // Keep the homepage in sync with the newest-first Feeds listing.
 // The embedded cards remain usable if the listing cannot be loaded.

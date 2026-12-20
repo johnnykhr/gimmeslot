@@ -19,7 +19,7 @@
 .site-nav a { color: inherit; text-decoration: none; }
 .site-logo, .site-links { display: flex; align-items: center; gap: 26px; }
 .site-logo img { display: block; width: 145px; height: auto; }
-.site-logo img:first-child { width: 85px; padding-right: 14px; border-right: 1px solid #444; }
+
 .site-links a { padding: 12px 0; }
 .site-links a:hover, .site-links a[aria-current] { color: #ffc400; }
 .site-nav :focus-visible { outline: 2px solid #ffc400; outline-offset: 3px; }
@@ -27,8 +27,8 @@
 html { scroll-padding-top: 88px; }
 @media (max-width: 850px) {
   .site-nav { min-height: 68px; padding: 0 22px; flex-wrap: wrap; }
-  .site-logo img:first-child { display: none; }
-  .site-logo img:last-child { width: min(41vw,145px); }
+
+  .site-logo img { width: min(41vw,145px); }
   .site-links { width: 100%; gap: 0; justify-content: space-between; }
   .site-nav.ready .site-toggle {
     display: flex;
