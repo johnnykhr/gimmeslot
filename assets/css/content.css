@@ -20,3 +20,26 @@ body:has(#news-list) .wrap { max-width: 1500px; }
 @media (min-width: 1024px) {
   body:has(#news-list) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.feed-tools:not([hidden]), .categories, .post-search {display:flex;align-items:center;gap:8px}
+.feed-tools {justify-content:space-between;margin-bottom:28px;gap:20px}
+.post-search {flex:1;max-width:520px;background:white;border:1px solid #ccc;border-radius:12px;padding:0 15px;color:#646464}
+.post-search input {border:0;background:none;width:100%;min-width:0;font:inherit;font-size:16px;height:48px;color:#111;outline:none}
+.post-search:focus-within {border-color:#111;box-shadow:0 0 0 2px #ffc400}
+.categories button,.feed-empty button {cursor:pointer;border:1px solid #ddd;border-radius:30px;background:white;color:#131313;padding:0 20px;min-height:44px;font:600 14px Inter,Arial,sans-serif}
+.categories button:hover {border-color:#b78a00}
+.categories [aria-pressed=true],.feed-empty button {background:#ffc400;border-color:#ffc400}
+.feed-status {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.feed-empty {text-align:center;padding:40px 0 70px}
+body:has(#news-list) .grid[hidden] {display:none}
+.content .grid .card {padding:0 0 22px;overflow:hidden}
+.content .card > :not(:first-child) {margin-inline:22px}
+.content .card > a:first-child {display:block;margin:0 0 18px!important}
+.content .card > a:first-child img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:0!important}
+@media(max-width:800px){
+  .feed-tools:not([hidden]) {flex-direction:column;align-items:stretch;gap:14px;margin-bottom:20px}
+  .post-search {max-width:none}
+  .categories {gap:6px}
+  .categories button {flex:1;padding:0 6px;font-size:13px}
+  .content .card > :not(:first-child) {margin-inline:16px}
+}
