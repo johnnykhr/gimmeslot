@@ -1,4 +1,12 @@
-const games=['Book of Gold 2','Gates of Olympus','Buffalo King','Wild West Gold','Sweet Bonanza'];
+// Source artwork, in order: iGaming Business's Playson launch listing,
+// then Pragmatic Play's /game_pic/square/200/ supplier catalog.
+const games = [
+  {title:'Book of Gold 2: Double Hit', icon:'book-of-gold-2'},
+  {title:'Gates of Olympus', icon:'gates-of-olympus'},
+  {title:'Buffalo King', icon:'buffalo-king'},
+  {title:'Wild West Gold', icon:'wild-west-gold'},
+  {title:'Sweet Bonanza', icon:'sweet-bonanza'}
+];
 const modal=document.getElementById('modal');
 const operators = [
   {"name":"ACES8","logo":"aces8.png","bonus":"Bonus details pending confirmation","description":"Check the current eligibility and turnover requirements before claiming an offer."},
@@ -15,7 +23,7 @@ const operators = [
   {"name":"GOD55","logo":"god55.webp","bonus":"255% welcome bonus up to MYR 2,500 across your first three deposits","description":"Players who want a staged welcome package instead of putting everything on a single first deposit"}
 ];
 function openInfo(t,c){document.getElementById('modalTitle').textContent=t;document.getElementById('modalContent').textContent=c;modal.showModal()}
-function showSearch(){document.getElementById('modalTitle').textContent='Search game profiles';document.getElementById('modalContent').innerHTML='<input id="q" placeholder="Search by game name" aria-label="Search games"><div id="results"></div>';modal.showModal();const q=document.getElementById('q');function update(){document.getElementById('results').innerHTML=games.filter(x=>x.toLowerCase().includes(q.value.toLowerCase())).map(x=>'<p style="padding:8px 0;border-bottom:1px solid #eee">'+x+'</p>').join('')||'No matching games';}q.oninput=update;update();q.focus()}
+function showSearch(){document.getElementById('modalTitle').textContent='Search game profiles';document.getElementById('modalContent').innerHTML='<input id="q" placeholder="Search by game name" aria-label="Search games"><div id="results"></div>';modal.showModal();const q=document.getElementById('q');function update(){document.getElementById('results').innerHTML=games.map(game=>game.title).filter(x=>x.toLowerCase().includes(q.value.toLowerCase())).map(x=>'<p style="padding:8px 0;border-bottom:1px solid #eee">'+x+'</p>').join('')||'No matching games';}q.oninput=update;update();q.focus()}
 
 const operatorLogo = op => `<img src="assets/images/operators/${op.logo}" alt="${op.name} logo">`;
 document.getElementById('topThree').innerHTML = operators.slice(0, 3).map((op, i) => `
@@ -49,8 +57,11 @@ document.querySelector('.directory-grid').innerHTML = operators.map((op, i) =>
 document.querySelectorAll('.directory-grid button').forEach(button => {
   button.onclick = () => operatorRows.querySelector(`button[data-index="${button.dataset.index}"]`).click();
 });
-document.getElementById('gamesGrid').innerHTML = games.map((name,i) =>
-  `<div class="game-icon"><img src="/assets/images/home/game-${i}.webp" alt="${name}" width="400" height="400" loading="lazy"></div>`
+document.getElementById('gamesGrid').innerHTML = games.map(({title, icon}) =>
+  `<figure class="featured-game">
+    <div class="game-icon"><img src="/assets/images/games/${icon}.png" alt="" width="200" height="200" loading="lazy"></div>
+    <figcaption><h3>${title}</h3><small>Slot</small></figcaption>
+  </figure>`
 ).join('');
 
 const ticker = document.querySelector('.ribbon');
@@ -70,7 +81,7 @@ if ('IntersectionObserver' in window && !motion.matches) {
       observer.unobserve(entry.target);
     }
   }, {rootMargin:'0px 0px -4% 0px'});
-  document.querySelectorAll('.about-us .wrap, #spotlight .wrap > *, #directory .wrap > *, .section-top, .feature-operator, .tablewrap, .notice, .game-icon, .articles, .banner, footer .wrap').forEach(el => {
+  document.querySelectorAll('.about-us .wrap, #spotlight .wrap > *, #directory .wrap > *, .section-top, .feature-operator, .tablewrap, .notice, .featured-game, .articles, .banner, .community, footer .wrap').forEach(el => {
     el.classList.add('reveal');
     observer.observe(el);
   });
