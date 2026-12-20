@@ -14,3 +14,9 @@
   .article .meta { font-size: 13px; }
   .article .eyebrow { font-size: 12px; }
 }
+
+/* Feeds listing only. Keep individual article reading widths unchanged. */
+body:has(#news-list) .wrap { max-width: 1500px; }
+@media (min-width: 1024px) {
+  body:has(#news-list) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
