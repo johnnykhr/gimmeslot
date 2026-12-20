@@ -1,0 +1,81 @@
+const $ = s => document.querySelector(s);
+const themes = {
+  'All games': catalog,
+  'Mythology': [20,1,2,7,13],
+  'Candy': [21,27,3,15,16,28],
+  'Adventure': [23,4,6,10,12,18],
+  'Animals': [22,26,17,19],
+  'Fishing': [25,0,5,14],
+  'Fantasy': [24,8,9,11]
+};
+let theme = 'All games', slide = 0;
+const highlights = [20,21,23].map(i => catalog[i]);
+const icon = g => '<img alt="" width="62" height="62" src="/demo/icons/'+g.slug+'.webp">';
+function card(g) {
+  return `<a class="entry" href="#${g.slug}">${icon(g)}<span>${g.title}<small>RTP ${g.rtp}%</small></span><b>View</b></a>`;
+}
+function banner() {
+  const g = highlights[slide];
+  $('#hero').innerHTML = `<img class="art" src="/demo/${g.slug}.webp" alt="">
+    <div class="caption"><strong>GAME SPOTLIGHT</strong><h2>${g.title}</h2>
+    <p>Pragmatic Play · Default RTP ${g.rtp}%</p><a href="#${g.slug}">Play demo →</a></div>
+    <div class="dots">${highlights.map((item,i)=>`<button aria-label="Show ${item.title}" data-slide="${i}" aria-pressed="${i===slide}"></button>`).join('')}</div>`;
+}
+function shelf(label,games,kind='grid') {
+  return `<h2>${label}</h2><div class="${kind}">${games.map(card).join('')}</div>`;
+}
+function render() {
+  const q = $('input').value.toLowerCase().trim();
+  const all = theme === 'All games';
+  const list = (all ? catalog : themes[theme].map(i=>catalog[i])).filter(g=>g.title.toLowerCase().includes(q));
+  const container = $('#shelves');
+  if (q || !all) {
+    container.innerHTML = list.length ? shelf(theme+' · '+list.length,list) :
+      '<h2>No matches</h2><button id="clear">Clear search and filters</button>';
+    return;
+  }
+  container.innerHTML = '<div id="hero"></div>'+
+    shelf('Editor’s picks',catalog.slice(20,29))+
+    shelf('Five to try',[0,1,3,4,8].map(i=>catalog[i]),'rail')+
+    shelf('More from Pragmatic Play',catalog.slice(0,20).filter(g=>![0,1,3,4,8].map(i=>catalog[i]).includes(g)));
+  banner();
+}
+$('#themes').innerHTML = Object.keys(themes).map(t=>`<button aria-pressed="${t===theme}">${t}</button>`).join('');
+$('input').oninput = render;
+$('#themes').onclick = e => {
+  if (!e.target.matches('button')) return;
+  theme = e.target.textContent;
+  for (const b of $('#themes').children) b.setAttribute('aria-pressed',b===e.target);
+  render();
+};
+$('#shelves').onclick = e => {
+  if (e.target.id==='clear') {
+    $('input').value='';
+    $('#themes button').click();
+    $('input').focus();
+  } else if (e.target.hasAttribute('data-slide')) {
+    slide=Number(e.target.dataset.slide);
+    banner();
+    $('.dots [aria-pressed=true]').focus({preventScroll:true});
+  }
+};
+const dialog = $('dialog');
+function showGame() {
+  const game = catalog.find(g=>g.slug===location.hash.slice(1));
+  if (!game) return dialog.close();
+  const url = 'https://demo.i-gaming.tools/iframe/'+game.slug+'/';
+  $('#title').textContent=game.title;
+  $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · Free demo · 18+. Availability varies by region.';
+  $('#source').href='https://i-gaming.tools/slot-games/'+game.slug+'/';
+  $('#open').href=url;
+  $('#player').innerHTML=`<iframe src="${url}" title="${game.title} demo" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  if (!dialog.open) dialog.showModal();
+}
+$('#close').onclick=()=>dialog.close();
+dialog.onclose=()=>{
+  $('#player').replaceChildren();
+  if (location.hash) history.replaceState(null,'',location.pathname);
+};
+window.addEventListener('hashchange',showGame);
+render();
+showGame();
