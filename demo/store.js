@@ -60,19 +60,36 @@ $('#shelves').onclick = e => {
   }
 };
 const dialog = $('dialog');
+let revealTimer;
 function showGame() {
   const game = catalog.find(g=>g.slug===location.hash.slice(1));
   if (!game) return dialog.close();
-  const url = 'https://demo.i-gaming.tools/iframe/'+game.slug+'/';
+
+  // Ask the upstream demo launcher for Malaysia/MYR. Unsupported providers may
+  // ignore these hints; the game itself remains the source of truth.
+  const url = new URL('https://demo.i-gaming.tools/iframe/'+game.slug+'/');
+  url.searchParams.set('currency','MYR');
+  url.searchParams.set('country','MY');
+  url.searchParams.set('locale','en-MY');
+
   $('#title').textContent=game.title;
-  $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · Free demo · 18+. Availability varies by region.';
+  $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · MYR/RM requested · Free demo · 18+. Availability varies by region.';
   $('#source').href='https://i-gaming.tools/slot-games/'+game.slug+'/';
-  $('#open').href=url;
-  $('#player').innerHTML=`<iframe src="${url}" title="${game.title} demo" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  $('#open').href=url.href;
+  $('#player').innerHTML=`<div class="demo-shell loading">
+    <iframe src="${url.href}" title="${game.title} demo" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div class="demo-cover" aria-live="polite"><span class="loader"></span><strong>Loading ${game.title}</strong><small>Demo mode · MYR</small></div>
+  </div>`;
+
+  clearTimeout(revealTimer);
+  // Keep the third-party iGaming Tools splash out of view while the provider
+  // bootstraps, then reveal the actual game canvas.
+  revealTimer=setTimeout(()=>$('.demo-shell')?.classList.remove('loading'),3200);
   if (!dialog.open) dialog.showModal();
 }
 $('#close').onclick=()=>dialog.close();
 dialog.onclose=()=>{
+  clearTimeout(revealTimer);
   $('#player').replaceChildren();
   if (location.hash) history.replaceState(null,'',location.pathname);
 };
