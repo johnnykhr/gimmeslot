@@ -41,7 +41,15 @@ input::placeholder{color:#c1bfca}
 dialog{background:#19191c;color:white;max-width:1100px;width:96%;padding:18px;margin:auto}
 dialog::backdrop{background:#000c}
 body:has(dialog[open]){overflow:hidden}
-iframe{display:block;width:100%;border:0;height:min(62vh,600px);background:black;margin-top:16px}
+.demo-shell{position:relative;margin-top:16px;background:#090e17;overflow:hidden}
+iframe{display:block;width:100%;border:0;height:min(62vh,600px);background:#090e17;margin:0;opacity:1;transition:opacity .35s ease}
+.demo-shell.loading iframe{opacity:0}
+.demo-cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:9px;background:radial-gradient(circle at 50% 45%,#26213b,#090e17 62%);opacity:0;visibility:hidden;transition:opacity .25s ease;color:white}
+.demo-shell.loading .demo-cover{opacity:1;visibility:visible}
+.demo-cover strong{font-size:18px}
+.demo-cover small{color:#ffda44}
+.loader{width:34px;height:34px;border:3px solid #ffffff24;border-top-color:#fc0;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 dialog .bar{font-size:13px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -52,3 +60,4 @@ main .bar{align-items:stretch;flex-direction:column}input{width:100%}
 .caption h2{font-size:32px;max-width:none}.caption p{font-size:12px}
 .dots{bottom:25px;right:12px}dialog{padding:12px}
 }
+@media(prefers-reduced-motion:reduce){iframe,.demo-cover{transition:none}.loader{animation:none}}
