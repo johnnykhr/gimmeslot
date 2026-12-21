@@ -10,21 +10,43 @@ const themes = {
 };
 let theme = 'All games', slide = 0;
 const highlights = [20,21,23].map(i => catalog[i]);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let autoPaused = reducedMotion.matches;
+let slideTimer;
+const slideDelay = 5000;
+function scheduleSlide() {
+  clearTimeout(slideTimer);
+  if (!$('#hero') || autoPaused || document.hidden) return;
+  slideTimer = setTimeout(() => {
+    const hero = $('#hero');
+    if (hero && !hero.matches(':hover') && !hero.contains(document.activeElement) && !$('dialog').open) {
+      slide = (slide + 1) % highlights.length;
+      banner(true);
+    }
+    scheduleSlide();
+  }, slideDelay);
+}
 const icon = g => '<img alt="" width="62" height="62" src="/demo/icons/'+g.slug+'.webp">';
 function card(g) {
   return `<a class="entry" href="#${g.slug}">${icon(g)}<span>${g.title}<small>RTP ${g.rtp}%</small></span><b>View</b></a>`;
 }
-function banner() {
+function banner(animate = false) {
   const g = highlights[slide];
   $('#hero').innerHTML = `<img class="art" src="/demo/${g.slug}.webp" alt="">
     <div class="caption"><strong>GAME SPOTLIGHT</strong><h2>${g.title}</h2>
     <p>Pragmatic Play · Default RTP ${g.rtp}%</p><a href="#${g.slug}">Play demo →</a></div>
-    <div class="dots">${highlights.map((item,i)=>`<button aria-label="Show ${item.title}" data-slide="${i}" aria-pressed="${i===slide}"></button>`).join('')}</div>`;
+    <div class="dots">${highlights.map((item,i)=>`<button aria-label="Show ${item.title}" data-slide="${i}" aria-pressed="${i===slide}"></button>`).join('')}<button type="button" class="rotation-toggle" data-rotation aria-label="${autoPaused?'Start':'Pause'} automatic slides" title="${autoPaused?'Play':'Pause'}">${autoPaused?'▶':'Ⅱ'}</button></div>`;
+  if (animate && !reducedMotion.matches) {
+    for (const element of $('#hero').querySelectorAll('.art,.caption')) {
+      element.animate([{opacity:.25},{opacity:1}],{duration:450,easing:'ease-out'});
+    }
+  }
 }
 function shelf(label,games,kind='grid') {
   return `<h2>${label}</h2><div class="${kind}">${games.map(card).join('')}</div>`;
 }
 function render() {
+  clearTimeout(slideTimer);
   const q = $('input').value.toLowerCase().trim();
   const all = theme === 'All games';
   const list = (all ? catalog : themes[theme].map(i=>catalog[i])).filter(g=>g.title.toLowerCase().includes(q));
@@ -39,6 +61,7 @@ function render() {
     shelf('Five to try',[0,1,3,4,8].map(i=>catalog[i]),'rail')+
     shelf('More from Pragmatic Play',catalog.slice(0,20).filter(g=>![0,1,3,4,8].map(i=>catalog[i]).includes(g)));
   banner();
+  scheduleSlide();
 }
 $('#themes').innerHTML = Object.keys(themes).map(t=>`<button aria-pressed="${t===theme}">${t}</button>`).join('');
 $('input').oninput = render;
@@ -53,10 +76,19 @@ $('#shelves').onclick = e => {
     $('input').value='';
     $('#themes button').click();
     $('input').focus();
+  } else if (e.target.hasAttribute('data-rotation')) {
+    autoPaused = !autoPaused;
+    e.target.textContent = autoPaused ? '▶' : 'Ⅱ';
+    e.target.setAttribute('aria-label', (autoPaused?'Start':'Pause')+' automatic slides');
+    e.target.title = autoPaused?'Play':'Pause';
+    if (!autoPaused && !e.target.matches(':focus-visible')) e.target.blur();
+    scheduleSlide();
   } else if (e.target.hasAttribute('data-slide')) {
     slide=Number(e.target.dataset.slide);
-    banner();
-    $('.dots [aria-pressed=true]').focus({preventScroll:true});
+    const keyboard = e.target.matches(':focus-visible');
+    banner(true);
+    if (keyboard) $('.dots [aria-pressed=true]').focus({preventScroll:true});
+    scheduleSlide();
   }
 };
 const dialog = $('dialog');
@@ -95,5 +127,16 @@ dialog.onclose=()=>{
   if (location.hash) history.replaceState(null,'',location.pathname);
 };
 window.addEventListener('hashchange',showGame);
+document.addEventListener('visibilitychange', scheduleSlide);
+reducedMotion.addEventListener('change', () => {
+  autoPaused = reducedMotion.matches;
+  const toggle = $('[data-rotation]');
+  if (toggle) {
+    toggle.textContent = autoPaused?'▶':'Ⅱ';
+    toggle.setAttribute('aria-label',(autoPaused?'Start':'Pause')+' automatic slides');
+    toggle.title = autoPaused?'Play':'Pause';
+  }
+  scheduleSlide();
+});
 render();
 showGame();

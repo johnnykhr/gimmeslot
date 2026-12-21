@@ -61,3 +61,7 @@ main .bar{align-items:stretch;flex-direction:column}input{width:100%}
 .dots{bottom:25px;right:12px}dialog{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){iframe,.demo-cover{transition:none}.loader{animation:none}}
+
+.dots .rotation-toggle{color:#fff;font:700 13px/9px Arial,sans-serif;padding:12px 13px;border-left:1px solid #ffffff25;min-width:34px}
+.dots .rotation-toggle:after{display:none}
+.dots button:focus-visible{outline:2px solid #fc0;outline-offset:-3px;border-radius:20px}
