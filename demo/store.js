@@ -73,12 +73,12 @@ function showGame() {
   url.searchParams.set('locale','en-MY');
 
   $('#title').textContent=game.title;
-  $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · MYR/RM requested · Free demo · 18+. Availability varies by region.';
+  $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · Free demo · 18+. Availability varies by region.';
   $('#source').href='https://i-gaming.tools/slot-games/'+game.slug+'/';
   $('#open').href=url.href;
   $('#player').innerHTML=`<div class="demo-shell loading">
     <iframe src="${url.href}" title="${game.title} demo" allow="autoplay; fullscreen" allowfullscreen></iframe>
-    <div class="demo-cover" aria-live="polite"><span class="loader"></span><strong>Loading ${game.title}</strong><small>Demo mode · MYR</small></div>
+    <div class="demo-cover" aria-live="polite"><span class="loader"></span><strong>Loading ${game.title}</strong><small>Demo mode</small></div>
   </div>`;
 
   clearTimeout(revealTimer);
