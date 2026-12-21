@@ -65,25 +65,26 @@ function showGame() {
   const game = catalog.find(g=>g.slug===location.hash.slice(1));
   if (!game) return dialog.close();
 
-  // Ask the upstream demo launcher for Malaysia/MYR. Unsupported providers may
-  // ignore these hints; the game itself remains the source of truth.
-  const url = new URL('https://demo.i-gaming.tools/iframe/'+game.slug+'/');
-  url.searchParams.set('currency','MYR');
-  url.searchParams.set('country','MY');
-  url.searchParams.set('locale','en-MY');
+  // Launch the public supplier demo directly. The supplier accepts cur=MYR.
+  const url = new URL('https://demogamesfree.pragmaticplay.net/gs2c/openGame.do');
+  url.searchParams.set('gameSymbol',game.gameSymbol);
+  url.searchParams.set('websiteUrl','https://demogamesfree.pragmaticplay.net');
+  url.searchParams.set('jurisdiction','99');
+  url.searchParams.set('lobby_url','https://www.pragmaticplay.com/en/');
+  url.searchParams.set('lang','en');
+  url.searchParams.set('cur','MYR');
 
   $('#title').textContent=game.title;
   $('#info').textContent='Pragmatic Play · Default RTP '+game.rtp+'% · Free demo · 18+. Availability varies by region.';
   $('#source').href='https://i-gaming.tools/slot-games/'+game.slug+'/';
   $('#open').href=url.href;
   $('#player').innerHTML=`<div class="demo-shell loading">
-    <iframe src="${url.href}" title="${game.title} demo" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <iframe src="${url.href}" title="${game.title} demo" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen" allowfullscreen></iframe>
     <div class="demo-cover" aria-live="polite"><span class="loader"></span><strong>Loading ${game.title}</strong><small>Demo mode</small></div>
   </div>`;
 
   clearTimeout(revealTimer);
-  // Keep the third-party iGaming Tools splash out of view while the provider
-  // bootstraps, then reveal the actual game canvas.
+  // Brief site loading state, followed by the supplier's native game loader.
   revealTimer=setTimeout(()=>$('.demo-shell')?.classList.remove('loading'),3200);
   if (!dialog.open) dialog.showModal();
 }
