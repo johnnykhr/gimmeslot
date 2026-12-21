@@ -16,7 +16,10 @@
 }
 
 /* Feeds listing only. Keep individual article reading widths unchanged. */
-body:has(#news-list) .wrap { max-width: 1500px; }
+body:has(#news-list) .wrap { max-width: 1260px; padding-inline: 36px; }
+@media (max-width: 700px) {
+  body:has(#news-list) .wrap { padding-inline: 16px; }
+}
 @media (min-width: 1024px) {
   body:has(#news-list) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
