@@ -1,5 +1,15 @@
 (() => {
   const nav = document.querySelector('.site-nav');
+  if (!nav) return;
+  // Keep older article templates aligned with the current brand assets.
+  const logo = nav.querySelector('.site-logo img');
+  if (logo && logo.getAttribute('src') === '/assets/images/brand/logo.png') {
+    logo.setAttribute('src', '/assets/images/brand/gs-logo-horizontal.webp');
+  }
+  const favicon = document.querySelector('link[rel="icon"]');
+  if (favicon && favicon.getAttribute('href') === '/assets/images/home/mascot.webp') {
+    favicon.setAttribute('href', '/assets/images/brand/gs-logo-favicon.webp');
+  }
   const toggle = nav.querySelector('.site-toggle');
   const links = nav.querySelectorAll('.site-links a');
   const setOpen = open => {
