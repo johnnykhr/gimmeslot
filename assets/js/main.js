@@ -1,3 +1,12 @@
+(() => {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const syncHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  window.addEventListener('pageshow', syncHeader);
+})();
+
 const modal=document.getElementById('modal');
 const operators = [
   {"name":"ACES8","logo":"aces8.png","bonus":"Bonus details pending confirmation","description":"Check the current eligibility and turnover requirements before claiming an offer."},

@@ -2,18 +2,29 @@
 @font-face{font-family:DM;src:url(/assets/fonts/dm-sans-latin-wght-normal.woff2);font-weight:100 1000;font-display:swap}
 :root{--sun:#ffcc00}
 body{font:500 16px/1.55 DM,Arial,sans-serif}
-.site-header{background:#110e1e}
+.site-header{
+  position:fixed;inset:0 0 auto;border-color:transparent;
+  background:linear-gradient(to bottom,rgba(12,10,27,.86),rgba(12,10,27,.52) 55%,transparent) transparent;
+  transition:background-color .25s ease,border-color .25s ease
+}
+.site-header.is-scrolled,.site-header:has(.site-toggle[aria-expanded=true]){
+  background-color:#110e1e;border-color:#ffffff20
+}
+.site-nav a,.site-toggle{text-shadow:0 1px 5px #100e20}
+.site-nav.ready .site-toggle{background:#110e1e66;border-color:#ffffff88}
+@media(prefers-reduced-motion:reduce){.site-header{transition:none}}
 h1,h2,h3{font-family:Jakarta,Arial,sans-serif;font-weight:800}
 .orbit,.about-us,#spotlight,#directory{text-align:center;padding:88px 0}
-.orbit{position:relative;isolation:isolate;overflow:hidden;background:#100e20;color:white;padding:0}
-.adventure-scene{height:clamp(48vw,calc(100svh - 245px),max(56.28vw,55svh));position:relative;z-index:-1}
+.orbit{--scene-height:max(56.28vw,min(96svh,80vw));position:relative;isolation:isolate;overflow:hidden;background:#100e20;color:white;padding:0}
+.adventure-scene{height:var(--scene-height);position:relative;z-index:-1}
 .adventure-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 76%}
-.adventure-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 65%,rgba(16,14,32,.2) 78%,rgba(16,14,32,.88) 94%,#100e20)}
-.orbit .wrap{position:relative;margin:-6vw auto 0;padding-bottom:clamp(32px,5svh,68px)}
-.hero-wordmark{display:block;width:clamp(275px,26vw,430px);max-width:80%;height:auto;margin:0 auto 16px;filter:drop-shadow(0 4px 10px #09061699)}
+.adventure-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49%,rgba(16,14,32,.28) 62%,rgba(16,14,32,.84) 78%,#100e20)}
+.orbit .wrap{position:relative;margin:calc(var(--scene-height) * -.39) auto 0;padding-bottom:clamp(32px,5svh,68px)}
+.hero-wordmark{display:block;width:clamp(320px,31vw,510px);max-width:80%;height:auto;margin:0 auto 16px;filter:drop-shadow(0 2px 3px #100b20) drop-shadow(0 6px 15px #100b20aa)}
 .orbit h1{font-size:clamp(30px,3.2vw,54px);line-height:1.12;letter-spacing:-.048em;margin:0 0 12px;text-wrap:balance}
 .orbit h1 span,.about-us h2 span,#spotlight h2 span,.kicker{color:var(--sun)}
 .orbit p{text-wrap:balance}
+.orbit h1,.orbit p{text-shadow:0 2px 8px #100e20}
 .orbit p,.about-us p,#spotlight p{color:#d3cee2;font-size:19px;max-width:620px;margin:auto}
 .orbit-actions{margin-top:22px;display:flex;justify-content:center;gap:12px}
 .orbit-actions .btn{padding:15px 24px;font-size:15px}
@@ -68,9 +79,8 @@ h1,h2,h3{font-family:Jakarta,Arial,sans-serif;font-weight:800}
 @media(max-width:850px){.directory-grid{grid-template-columns:repeat(4,1fr)}.phones{gap:12px}.phones a{font-size:16px}}
 @media(max-width:700px){
   .about-us,#spotlight,#directory{padding:48px 0}
-  .adventure-scene{height:clamp(53vw,54svh,130vw)}
-  .orbit .wrap{margin-top:max(-14vw,-6svh)}
-  .hero-wordmark{width:260px;margin-bottom:18px}
+  .orbit{--scene-height:clamp(65vw,74svh,143vw)}
+  .hero-wordmark{width:310px;max-width:86%;margin-bottom:16px}
   .orbit h1 span{display:block}
   .orbit .wrap,#directory .wrap,#spotlight .wrap{padding-inline:16px}
 
