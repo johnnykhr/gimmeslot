@@ -3,16 +3,21 @@
 :root{--sun:#ffcc00}
 body{font:500 16px/1.55 DM,Arial,sans-serif}
 .site-header{
-  position:fixed;inset:0 0 auto;border-color:transparent;
-  background:linear-gradient(to bottom,rgba(12,10,27,.86),rgba(12,10,27,.52) 55%,transparent) transparent;
-  transition:background-color .25s ease,border-color .25s ease
+  position:fixed;inset:0 0 auto;border:0;background:transparent;
+  transition:background-color .25s ease
+}
+.site-header::before{
+  content:"";position:absolute;inset:0 0 -58px;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(10,9,25,.85),rgba(10,9,25,.72) 32%,rgba(10,9,25,.42) 59%,rgba(10,9,25,0) 100%) no-repeat;
+  transition:opacity .25s ease
 }
 .site-header.is-scrolled,.site-header:has(.site-toggle[aria-expanded=true]){
-  background-color:#110e1e;border-color:#ffffff20
+  background-color:#110e1e
 }
-.site-nav a,.site-toggle{text-shadow:0 1px 5px #100e20}
+.site-header.is-scrolled::before,.site-header:has(.site-toggle[aria-expanded=true])::before{opacity:0}
+.site-nav a,.site-toggle{text-shadow:0 1px 3px #090719,0 2px 8px #09071999}
 .site-nav.ready .site-toggle{background:#110e1e66;border-color:#ffffff88}
-@media(prefers-reduced-motion:reduce){.site-header{transition:none}}
+@media(prefers-reduced-motion:reduce){.site-header,.site-header::before{transition:none}}
 h1,h2,h3{font-family:Jakarta,Arial,sans-serif;font-weight:800}
 .orbit,.about-us,#spotlight,#directory{text-align:center;padding:88px 0}
 .orbit{--scene-height:max(56.28vw,min(96svh,80vw));position:relative;isolation:isolate;overflow:hidden;background:#100e20;color:white;padding:0}
